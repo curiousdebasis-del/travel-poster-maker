@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Poster Maker</title>
+<meta name="description" content="Make Instagram travel package posters in seconds: add photos, tour title, places and price, then download a 1080 x 1350 PNG with a ready caption.">
+<meta name="theme-color" content="#16a82a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Travel Poster Maker">
+<meta property="og:description" content="Make Instagram travel package posters in seconds.">
+<meta property="og:image" content="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#101814);--panel:light-dark(#fff,#18231d);--ink:light-dark(#0f1a14,#e8f1ea);--mute:light-dark(#53645a,#9db1a4);--line:light-dark(#cfdcd3,#2a3a31);--acc:#1aa52b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 8px;max-width:1240px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header img{width:52px;height:52px;border-radius:12px}
+header div{flex:1 1 300px}
+h1{font:400 clamp(30px,5vw,44px)/1.05 Anton,Oswald,sans-serif;margin:0}
+header p{margin:4px 0 0;color:var(--mute)}
+#install{display:none}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 32px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.prev{order:-1;position:static!important}}
+.ctl{display:grid;gap:14px}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;margin:0;display:grid;gap:10px}
+legend{font:600 15px Oswald,sans-serif;padding:0 6px;letter-spacing:.2px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=text],textarea{font:16px Inter,sans-serif;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:150px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.file{border:1px dashed var(--line);border-radius:10px;min-height:76px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute);cursor:pointer;overflow:hidden;position:relative;padding:4px}
+.file img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.file span{position:relative;background:var(--panel);border-radius:6px;padding:1px 6px}
+.file input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.file:focus-within{outline:3px solid #ffd21f;outline-offset:2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #0003}
+.prev{position:sticky;top:12px;display:grid;gap:10px}
+canvas{width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px #0003;background:#fff;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:0}
+#outImg{display:none;width:100%;border-radius:12px}
+#cap{min-height:200px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<img src="icon-192.png" alt="">
+<div>
+<h1>Travel Poster Maker</h1>
+<p>Big photo, bold title, places checklist, yellow price burst and a coloured contact band. Ready for Instagram.</p>
+</div>
+<button id="install">Install app</button>
+</header>
+<main>
+<div class="ctl">
+  <fieldset><legend>Look</legend>
+    <div class="chips" id="themes"></div>
+    <div class="chips" id="layouts"></div>
+  </fieldset>
+
+  <fieldset><legend>Photos</legend>
+    <div class="files">
+      <label class="file"><span>Big top photo</span><input type="file" accept="image/*" data-img="hero"></label>
+      <label class="file"><span>Spot photo 1</span><input type="file" accept="image/*" data-img="p1"></label>
+      <label class="file"><span>Spot photo 2</span><input type="file" accept="image/*" data-img="p2"></label>
+      <label class="file"><span>Spot photo 3</span><input type="file" accept="image/*" data-img="p3"></label>
+      <label class="file"><span>Logo</span><input type="file" accept="image/*" data-img="logo"></label>
+    </div>
+    <p class="note">Photos stay on your phone or computer. Nothing is uploaded. Your logo and brand details are remembered for next time.</p>
+  </fieldset>
+
+  <fieldset><legend>Tour</legend>
+    <label>Title<input type="text" id="title"></label>
+    <div class="two">
+      <label>Days / nights<input type="text" id="dur"></label>
+      <label>Price<input type="text" id="price"></label>
+    </div>
+    <label>Price note<input type="text" id="pnote"></label>
+    <label>Places (one per line, up to 7)<textarea id="places"></textarea></label>
+    <label><span><input type="checkbox" id="book"> Show “Book now” corner</span></label>
+  </fieldset>
+
+  <fieldset><legend>Your brand</legend>
+    <div class="two">
+      <label>Business name<input type="text" id="brand"></label>
+      <label>City<input type="text" id="city"></label>
+      <label>Website<input type="text" id="web"></label>
+      <label>Phone<input type="text" id="phone"></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Caption</legend>
+    <div class="row"><button id="capBtn">Write an Instagram caption</button><button id="capAgain">Another version</button></div>
+    <textarea id="cap" placeholder="Your caption appears here. You can edit it."></textarea>
+    <div class="row"><button id="copy">Copy caption</button><span class="note" id="capSt"></span></div>
+  </fieldset>
+</div>
+
+<div class="prev">
+  <canvas id="cv" width="1080" height="1350" aria-label="Poster preview"></canvas>
+  <img id="outImg" alt="Finished poster: press and hold to save">
+  <div class="row"><button class="go" id="dl">Download PNG</button><button id="share">Share</button><button id="show">Show image to save</button></div>
+  <p class="note" id="dlSt">1080 × 1350, the Instagram portrait size.</p>
+</div>
+</main>
+<footer>Works offline once opened. Your photos never leave your device.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=1080,H=1350,cv=$('cv'),x=cv.getContext('2d');
+const THEMES=[
+ {id:'green',name:'Green band',band:'#16a82a',title:'#e3191f',tStroke:'#ffffff',brand:'#14a826',city:'#14a826',check:'#e3191f',dur:'#e3191f'},
+ {id:'red',name:'Red band',band:'#e3191f',title:'#ffffff',tStroke:'#1a2a8f',brand:'#e3191f',city:'#e3191f',check:'#18a52a',dur:'#e3191f'},
+ {id:'blue',name:'Blue band',band:'#14259a',title:'#ffffff',tStroke:'#14259a',brand:'#e3191f',city:'#e3191f',check:'#e3191f',dur:'#14259a'},
+ {id:'kerala',name:'Bright green',band:'#16a82a',title:'#ffffff',tStroke:'#1a2a8f',brand:'#16b92b',city:'#16b92b',check:'#14259a',dur:'#16b92b'}
+];
+const LAYOUTS=[{id:'circles',name:'3 circles'},{id:'cards',name:'3 cards'},{id:'polaroid',name:'Pinned photo'},{id:'tilted',name:'Tilted strip'}];
+const DEF={theme:'green',layout:'circles',title:'Puri • Konark • Chilika',dur:'4D/3N',price:'9999/-',pnote:'Min 6 Persons',places:'Jagannath Temple Puri\nKonark Sun Temple\nChilika Lake Boating\nChandrabhaga Beach\nRaghurajpur Art Village',book:false,brand:'Your Travels',city:'Bhubaneswar',web:'yourtravels.com',phone:'Call +91 00000 00000'};
+let S={...DEF},IM={};
+try{Object.assign(S,JSON.parse(localStorage.getItem('poster-v1')||'{}'))}catch(e){}
+try{const l=localStorage.getItem('poster-logo');if(l){const i=new Image();i.onload=()=>{IM.logo=i;setThumb('logo',l);draw()};i.src=l}}catch(e){}
+function save(){try{localStorage.setItem('poster-v1',JSON.stringify(S))}catch(e){}}
+
+const F=['title','dur','price','pnote','places','brand','city','web','phone'];
+F.forEach(k=>{$(k).value=S[k];$(k).addEventListener('input',e=>{S[k]=e.target.value;save();draw()})});
+$('book').checked=S.book;$('book').onchange=e=>{S.book=e.target.checked;save();draw()};
+
+function chips(el,list,key){el.innerHTML=list.map(t=>`<button data-k="${t.id}" aria-pressed="${S[key]===t.id}">${t.band?`<i class="sw" style="background:${t.band}"></i>`:''}${t.name}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S[key]=b.dataset.k;save();chips(el,list,key);draw()}}
+chips($('themes'),THEMES,'theme');chips($('layouts'),LAYOUTS,'layout');
+
+function setThumb(k,src){const lab=document.querySelector(`[data-img="${k}"]`).parentElement;let im=lab.querySelector('img');if(!im){im=document.createElement('img');im.alt='';lab.prepend(im)}im.src=src}
+document.querySelectorAll('[data-img]').forEach(inp=>inp.onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const k=inp.dataset.img;const u=URL.createObjectURL(f);const i=new Image();
+  i.onload=()=>{IM[k]=i;setThumb(k,u);draw();if(k==='logo'){try{const c=document.createElement('canvas');const r=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);localStorage.setItem('poster-logo',c.toDataURL('image/png'))}catch(_){}}};i.src=u});
+
+// drawing helpers
+function cover(img,X,Y,w,h){const r=Math.max(w/img.width,h/img.height),sw=w/r,sh=h/r;x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,X,Y,w,h)}
+function holder(X,Y,w,h,label){const g=x.createLinearGradient(X,Y,X,Y+h);g.addColorStop(0,'#8fc7ea');g.addColorStop(1,'#cfe6c4');x.fillStyle=g;x.fillRect(X,Y,w,h);x.fillStyle='#ffffffcc';x.font='600 30px Oswald';x.textAlign='center';x.textBaseline='middle';x.fillText(label,X+w/2,Y+h/2)}
+function pic(k,X,Y,w,h,label){IM[k]?cover(IM[k],X,Y,w,h):holder(X,Y,w,h,label)}
+function rr(X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
+function fit(t,font,size,max){do{x.font=font.replace('#',size)}while(x.measureText(t).width>max&&--size>14);return size}
+function outlined(t,X,Y,font,size,fill,stroke,sw,max){
+  size=fit(t,font,size,max||W-80);x.font=font.replace('#',size);x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
+  x.save();x.shadowColor='#0007';x.shadowBlur=10;x.shadowOffsetY=4;x.lineWidth=sw;x.strokeStyle=stroke;x.strokeText(t,X,Y);x.restore();
+  x.fillStyle=fill;x.fillText(t,X,Y);return size}
+function burst(cx,cy,r1,r2,n,fill){x.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n,r=i%2?r2:r1;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fillStyle=fill;x.fill()}
+function tick(X,Y,s,c){x.save();x.strokeStyle=c;x.lineWidth=s*.13;x.lineCap='round';x.lineJoin='round';rr(X,Y,s,s,s*.18);x.stroke();x.lineWidth=s*.17;x.beginPath();x.moveTo(X+s*.2,Y+s*.52);x.lineTo(X+s*.45,Y+s*.78);x.lineTo(X+s*1.05,Y-s*.05);x.stroke();x.restore()}
+
+function draw(){
+  const T=THEMES.find(t=>t.id===S.theme)||THEMES[0];
+  x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const heroH=S.layout==='polaroid'?900:780;
+  pic('hero',0,0,W,heroH,'');
+  const g=x.createLinearGradient(0,heroH*.6,0,heroH);g.addColorStop(0,'#fff0');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,heroH*.6,W,heroH*.4+2);
+  x.fillStyle='#fff';x.fillRect(0,0,150,150);
+  if(IM.logo){const r=Math.min(130/IM.logo.width,130/IM.logo.height);x.drawImage(IM.logo,75-IM.logo.width*r/2,75-IM.logo.height*r/2,IM.logo.width*r,IM.logo.height*r)}
+  else{x.fillStyle='#9aa';x.font='600 22px Oswald';x.textAlign='center';x.textBaseline='middle';x.fillText('LOGO',75,75)}
+  let y=120;
+  if(S.dur){outlined(S.dur,W/2,y,'700 #px Anton',84,T.dur,'#fff',12,600);y+=110}else y+=20;
+  outlined(S.title,W/2,y,'400 #px Anton',96,T.title,T.tStroke,14,W-200);y+=98;
+  outlined(S.brand,W/2,y,'400 #px Anton',80,T.brand,'#fff',12,W-200);y+=62;
+  outlined(S.city,W/2,y,'400 #px Anton',50,T.city,'#fff',10,W-300);
+  const top=y+40;
+  x.save();x.shadowColor='#0005';x.shadowBlur=18;x.shadowOffsetY=6;
+  if(S.layout==='circles'){
+    [[190,top+150,140,'p1'],[540,top+170,165,'p2'],[890,top+150,140,'p3']].forEach(([cx,cy,r,k],i)=>{
+      x.beginPath();x.arc(cx,cy,r+10,0,7);x.fillStyle='#fff';x.fill();x.save();x.shadowColor='transparent';x.beginPath();x.arc(cx,cy,r,0,7);x.clip();pic(k,cx-r,cy-r,r*2,r*2,'Spot '+(i+1));x.restore()});
+  }else if(S.layout==='cards'){
+    [[30,'p1'],[375,'p2'],[720,'p3']].forEach(([X,k],i)=>{rr(X-6,top-6,342,322,30);x.fillStyle='#fff';x.fill();x.save();x.shadowColor='transparent';rr(X,top,330,310,24);x.clip();pic(k,X,top,330,310,'Spot '+(i+1));x.restore()});
+  }else if(S.layout==='polaroid'){
+    x.translate(830,top+190);x.rotate(.06);x.fillStyle='#fff';x.fillRect(-200,-190,400,420);x.save();x.shadowColor='transparent';pic('p1',-180,-170,360,330,'Spot photo');x.restore();
+    x.shadowColor='#0006';x.beginPath();x.arc(60,-185,16,0,7);x.fillStyle='#e3191f';x.fill();
+  }else{
+    [[-.13,40,'p1'],[-.07,370,'p2'],[-.11,700,'p3']].forEach(([a,X,k],i)=>{x.save();x.translate(X+170,top+170);x.rotate(a);x.fillStyle='#fff';x.fillRect(-175,-140,350,280);x.shadowColor='transparent';pic(k,-162,-127,324,254,'Spot '+(i+1));x.restore()});
+  }
+  x.restore();
+  const places=S.places.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,7);
+  const listTop=S.layout==='polaroid'?top+20:top+(S.layout==='circles'?355:350);
+  const bandY=H-92,avail=bandY-listTop-20,lh=Math.min(84,avail/Math.max(places.length,1));
+  const maxW=S.layout==='polaroid'?560:640,fs=Math.min(60,lh*.8);
+  x.textAlign='left';x.textBaseline='middle';
+  places.forEach((p,i)=>{const cy=listTop+lh*i+lh/2;tick(48,cy-fs*.32,fs*.62,T.check);const s=fit(p,'600 #px Oswald',fs,maxW);x.font=`600 ${s}px Oswald`;x.fillStyle='#111';x.fillText(p,48+fs*.9,cy)});
+  if(S.price){
+    const cx=S.layout==='polaroid'?850:870,cy=S.layout==='polaroid'?bandY-150:listTop+avail*.45;
+    x.save();x.shadowColor='#0004';x.shadowBlur=14;burst(cx,cy,175,140,14,'#ffd21f');x.restore();
+    x.save();x.translate(cx,cy);x.rotate(-.26);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';
+    const s1=fit(S.price,'700 #px Oswald',82,250);x.font=`700 ${s1}px Oswald`;x.fillText(S.price,0,S.pnote?-22:0);
+    if(S.pnote){const s2=fit(S.pnote,'600 #px Oswald',40,240);x.font=`600 ${s2}px Oswald`;x.fillText(S.pnote,0,42)}x.restore();
+  }
+  if(S.book){x.save();x.translate(W-95,85);burst(0,0,105,85,12,'#e3191f');x.rotate(.3);x.fillStyle='#fff';x.textAlign='center';x.font='400 40px Anton';x.fillText('BOOK',0,-8);x.fillText('NOW',0,34);x.restore()}
+  x.fillStyle=T.band;x.fillRect(0,bandY,W,H-bandY);x.fillStyle='#fff';x.textBaseline='middle';
+  if(S.web){x.textAlign='left';x.font=`600 ${fit(S.web,'600 #px Oswald',48,470)}px Oswald`;x.fillText(S.web,36,bandY+46);x.textAlign='right';x.font=`600 ${fit(S.phone,'600 #px Oswald',48,500)}px Oswald`;x.fillText(S.phone,W-36,bandY+46)}
+  else{x.textAlign='center';x.font=`600 ${fit(S.phone,'600 #px Oswald',54,W-80)}px Oswald`;x.fillText(S.phone,W/2,bandY+46)}
+  $('outImg').style.display='none';
+}
+
+// downloads and sharing
+const fname=()=>(S.title||'poster').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)+'.png';
+function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
+$('dl').onclick=async()=>{
+  const b=await blob(),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  $('dlSt').textContent='Saved '+fname()+'. If nothing downloaded, tap “Show image to save” and press and hold the picture.';
+};
+$('share').onclick=async()=>{
+  try{
+    const file=new File([await blob()],fname(),{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.clipboard.writeText($('cap').value)}catch(_){}
+      await navigator.share({files:[file],text:$('cap').value});
+      $('dlSt').textContent=$('cap').value?'Shared. Your caption is also copied, paste it if the app drops it.':'Shared.';
+    }else $('dlSt').textContent='Sharing isn’t supported on this browser. Use Download instead.';
+  }catch(e){if(e.name!=='AbortError')$('dlSt').textContent='Couldn’t share. Use Download instead.'}
+};
+$('show').onclick=async()=>{const u=URL.createObjectURL(await blob());const im=$('outImg');im.src=u;im.style.display='block';im.scrollIntoView({behavior:'smooth',block:'nearest'})};
+
+// caption writer (runs on the device, no AI account needed)
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const EMO=['🛕','🌊','🏖️','⛰️','🌴','🚤','🏞️','🌅','🎨','🐬','🌿','🏰','🚣','📸'];
+function placeEmoji(p){p=p.toLowerCase();
+  if(/temple|mandir|math|church|mosque|dham/.test(p))return '🛕';
+  if(/beach|sea|island/.test(p))return '🏖️';
+  if(/lake|boat|river|backwater|chilika/.test(p))return '🚤';
+  if(/hill|mountain|peak|valley|ghat|view ?point/.test(p))return '⛰️';
+  if(/fall|waterfall/.test(p))return '💦';
+  if(/fort|palace/.test(p))return '🏰';
+  if(/art|village|craft/.test(p))return '🎨';
+  if(/dolphin|zoo|wild|sanctuary|safari|park/.test(p))return '🐾';
+  if(/sunrise|sunset/.test(p))return '🌅';
+  return '📍'}
+function tagify(s){return '#'+s.replace(/[^\p{L}\p{N}]+/gu,'')}
+function writeCaption(){
+  const places=S.places.split('\n').map(s=>s.trim()).filter(Boolean);
+  const dest=S.title.split(/[•|,\-–\/]+/).map(s=>s.trim()).filter(Boolean);
+  const e1=pick(EMO),e2=pick(EMO.filter(e=>e!==e1));
+  const opener=pick([`${e1} Pack your bags! ${S.title} is calling! ${e2}`,`${e1} Your dream trip to ${S.title} starts here! ${e2}`,`${e1} Ready for an unforgettable ${S.dur} getaway? ${e2}`,`${e1} Explore ${S.title} with ${S.brand}! ${e2}`]);
+  const intro=pick([`Join our ${S.dur} tour package and enjoy the best sights, comfortable travel and a hassle-free trip. Perfect for families, friends and groups!`,`Discover the beauty, culture and memories of ${dest[0]||'this trip'} with a well-planned ${S.dur} package. Sit back and relax, we take care of everything!`,`A complete ${S.dur} package covering all the must-see spots. Great food, smooth travel and memories for a lifetime!`]);
+  const list=places.map(p=>`✅ ${p} ${placeEmoji(p)}`).join('\n');
+  const price=S.price?`💰 Only ₹${S.price.replace(/^₹/,'')}${S.pnote?' ('+S.pnote+')':''} | 🗓️ ${S.dur}`:`🗓️ ${S.dur}`;
+  const phone=S.phone.replace(/^call\s*/i,'');
+  const cta=pick([`📞 Book now: ${phone}`,`📲 Call or WhatsApp: ${phone}`,`📞 Limited seats! Call ${phone}`])+(S.web?`\n🌐 ${S.web}`:'');
+  const tags=[...new Set([...dest.map(tagify),...places.slice(0,4).map(tagify),tagify(S.brand),tagify(S.city),'#TourPackage','#TravelIndia','#IncredibleIndia','#FamilyTrip','#HolidayPackage','#TravelGram','#'+tagify(S.city).slice(1)+'Travels','#WeekendGetaway'])].filter(t=>t.length>2&&t.length<30).slice(0,15).join(' ');
+  return [opener,'',intro,'',list,'',price,'',cta,'',tags].join('\n');
+}
+$('capBtn').onclick=$('capAgain').onclick=()=>{$('cap').value=writeCaption();$('capSt').textContent='Done. Edit it however you like.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cap').value);$('capSt').textContent='Copied'}catch(e){$('cap').select();$('capSt').textContent='Select and copy the text'}};
+
+// install as app
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='block'});
+$('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+draw();
+document.fonts.ready.then(()=>Promise.all(['400 40px Anton','600 40px Oswald','700 40px Oswald'].map(f=>document.fonts.load(f)))).then(draw);
+}
+</script>
+</body>
+</html>
